@@ -29,7 +29,7 @@ pub fn create_webviews(
     winit_windows: NonSend<WinitWindows>,
 ) {
     let primary_window = primary_window_entity.single();
-    let primary_window = winit_windows.get_window(primary_window).unwrap();
+    let primary_window = winit_windows.get_window(primary_window.unwrap()).unwrap();
     let window_size = primary_window.inner_size();
     let scale_factor = primary_window.scale_factor();
 
@@ -73,7 +73,7 @@ pub fn keep_webviews_in_bounds(
     webview_entities: Query<(&WebViewComponent, &Position, &Size, &Anchor), With<Initialized>>,
 ) {
     let primary_window = primary_window_entity.single();
-    let winit_window = winit_windows.get_window(primary_window).unwrap();
+    let winit_window = winit_windows.get_window(primary_window.unwrap()).unwrap();
     let scale_factor = winit_window.scale_factor();
     let window_size = winit_window.inner_size();
     for (webview_component, position, size, anchor) in webview_entities.iter() {

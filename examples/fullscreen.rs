@@ -71,11 +71,11 @@ fn in_commands(
     mut sprite: Query<(&mut Transform, &Sprite)>,
 ) {
     let event = trigger.event();
-    let webview_entity = trigger.entity();
+    let webview_entity = trigger.target();
 
     match event {
         InCommand::Rotate { angle } => {
-            let (mut transform, _) = sprite.single_mut();
+            let (mut transform, _) = sprite.single_mut().unwrap();
             transform.rotate_z(f32::to_radians(*angle));
 
             let (_, z) = transform.rotation.to_axis_angle();
@@ -84,7 +84,7 @@ fn in_commands(
             }
         }
         InCommand::Exit => {
-            exit_writer.send(AppExit::Success);
+            exit_writer.write(AppExit::Success);
         }
     }
 }

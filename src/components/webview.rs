@@ -1,7 +1,6 @@
 use crate::{WryPosition, WrySize};
 use bevy::prelude::*;
-use bevy::utils::hashbrown::hash_map::Values;
-use bevy::utils::hashbrown::HashMap;
+use bevy_platform::collections::{hash_map::Values, HashMap};
 use wry::dpi::{LogicalPosition, LogicalSize};
 use wry::WebView;
 

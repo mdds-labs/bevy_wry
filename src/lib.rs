@@ -154,7 +154,7 @@ impl Plugin for BevyWryPlugin {
                 (unsafe { (*error).error_code }) == 170
             }));
 
-            let app = app.add_systems(Update, gtk_iteration_do);
+            app.add_systems(Update, gtk_iteration_do);
         }
 
         let setup = self.setup_callback;

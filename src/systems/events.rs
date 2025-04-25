@@ -26,7 +26,7 @@ pub(crate) fn produce_out_scripts<E: OutWryEvent>(
     trigger: Trigger<E>,
     out_bus: Query<&OutMessageBus>,
 ) {
-    let ob = out_bus.get(trigger.entity()).unwrap();
+    let ob = out_bus.get(trigger.target()).unwrap();
     let event: &E = trigger.event();
     ob.write().push(event.to_script());
 }

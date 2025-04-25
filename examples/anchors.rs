@@ -78,7 +78,7 @@ fn next_anchor(
         return;
     }
 
-    let mut anchor = webviews.single_mut();
+    let mut anchor = webviews.single_mut().unwrap();
     let new_anchor = match *anchor {
         Anchor::Top => Anchor::TopRight,
         Anchor::Bottom => Anchor::BottomLeft,
@@ -96,7 +96,7 @@ fn next_anchor(
         Anchor::CenterVerticalStretch => Anchor::CenterHorizontalStretch,
         Anchor::CenterHorizontalStretch => Anchor::FullScreen,
         Anchor::FullScreen => {
-            exit_writer.send(AppExit::Success);
+            exit_writer.write(AppExit::Success);
             return;
         }
     };
