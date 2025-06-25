@@ -19,7 +19,7 @@ pub struct EmptyOutEvent;
 pub struct EmptyInEvent;
 
 /// MessageBus gathers all webview events.
-#[derive(Deref)]
+#[derive(Deref, Debug)]
 pub struct MessageBus {
     messages: Arc<RwLock<Vec<String>>>,
 }
@@ -54,8 +54,8 @@ impl Clone for MessageBus {
     }
 }
 
-#[derive(Component, Deref, Default)]
+#[derive(Component, Deref, Default, Debug)]
 pub struct InMessageBus(MessageBus);
 
-#[derive(Component, Deref, Default)]
+#[derive(Component, Deref, Default, Debug)]
 pub struct OutMessageBus(MessageBus);

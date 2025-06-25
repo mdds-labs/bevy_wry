@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use components::webview::WebViews;
 use events::{InWryEvent, OutWryEvent};
 
-use systems::events::{consume_ipfs_events, produce_out_scripts};
+use systems::events::{consume_incoming_events, produce_out_scripts};
 pub use wry;
 pub use wry::dpi::{Position as WryPosition, Size as WrySize};
 
@@ -65,7 +65,7 @@ where
     for<'de> E: InWryEvent<'de>,
 {
     app.add_event::<E>()
-        .add_systems(Update, consume_ipfs_events::<E>);
+        .add_systems(Update, consume_incoming_events::<E>);
 }
 
 /// Register event type that will be sent to [wry::WebView].
@@ -76,7 +76,7 @@ where
 /// Example
 /// ```rust
 /// use bevy::prelude::*;
-/// use bevy_wry::{register_out_event, BevyWryPlugin};
+/// use bevy_wry::{register_outgoing_event, BevyWryPlugin};
 /// use bevy_wry::components::webview::WebViewComponent;
 /// use bevy_wry::events::OutWryEvent;
 ///
@@ -94,7 +94,7 @@ where
 ///         .add_plugins(DefaultPlugins)
 ///         .add_plugins(BevyWryPlugin::new(|app| {
 ///             // Register our Event type
-///             register_out_event::<ConsoleLog>(app);
+///             register_outgoing_event::<ConsoleLog>(app);
 ///         }))
 ///         .add_systems(Update, send_commands)
 ///         .run();
@@ -108,8 +108,10 @@ where
 ///    commands.trigger_targets(ConsoleLog("Hello from Bevy!".into()), entity);
 /// }
 /// ```
-pub fn register_out_event<E: OutWryEvent>(app: &mut App) {
-    app.add_event::<E>().add_observer(produce_out_scripts::<E>);
+pub fn register_outgoing_event<E: OutWryEvent>(app: &mut App) {
+    app.add_systems(PostUpdate, systems::events::produce_outgoing_events)
+        .add_event::<E>()
+        .add_observer(produce_out_scripts::<E>);
 }
 
 impl BevyWryPlugin {
@@ -132,8 +134,7 @@ impl Plugin for BevyWryPlugin {
                     // rendering doesn't work without this small delay. I narrowed
                     // it down to this wgpu commit: fb0cb1eb
                     .run_if(systems::boot_delay_elapsed),
-            )
-            .add_systems(PostUpdate, systems::events::clear_busses);
+            );
 
         #[cfg(any(
             target_os = "linux",

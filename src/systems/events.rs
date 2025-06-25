@@ -7,7 +7,7 @@ use crate::events::{InMessageBus, InWryEvent, OutMessageBus, OutWryEvent};
 ///
 /// Messages stored in [InMessageBus] are received via webview IPC mechanism.
 /// Events triggered this way can be received via observer pattern.
-pub(crate) fn consume_ipfs_events<E>(
+pub(crate) fn consume_incoming_events<E>(
     mut commands: Commands,
     webviews: Query<(Entity, &InMessageBus)>,
 ) where
@@ -18,6 +18,7 @@ pub(crate) fn consume_ipfs_events<E>(
             let event: E = serde_json::from_str(msg).unwrap();
             commands.trigger_targets(event, entity);
         }
+        msg_bus.clear();
     }
 }
 
@@ -26,16 +27,16 @@ pub(crate) fn produce_out_scripts<E: OutWryEvent>(
     trigger: Trigger<E>,
     out_bus: Query<&OutMessageBus>,
 ) {
-    let ob = out_bus.get(trigger.target()).unwrap();
+    let out_bus = out_bus.get(trigger.target()).unwrap();
     let event: &E = trigger.event();
-    ob.write().push(event.to_script());
+    out_bus.write().push(event.to_script());
 }
 
-pub(crate) fn clear_busses(
+pub(crate) fn produce_outgoing_events(
     webviews: NonSend<WebViews>,
-    busses: Query<(&WebViewComponent, &InMessageBus, &OutMessageBus)>,
+    busses: Query<(&WebViewComponent, &OutMessageBus)>,
 ) {
-    for (webview_component, in_bus, out_bus) in busses.iter() {
+    for (webview_component, out_bus) in busses.iter() {
         for msg in out_bus.read().iter() {
             webviews
                 .get_webview(&webview_component.webview_name)
@@ -43,8 +44,6 @@ pub(crate) fn clear_busses(
                 .evaluate_script(msg)
                 .unwrap();
         }
-
-        in_bus.clear();
         out_bus.clear();
     }
 }

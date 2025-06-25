@@ -3,7 +3,7 @@ use bevy::color::palettes::css::PURPLE;
 use bevy::prelude::*;
 use bevy_wry::components::webview::WebViewBundleBuilder;
 use bevy_wry::events::OutWryEvent;
-use bevy_wry::{register_incoming_event, register_out_event, BevyWryPlugin};
+use bevy_wry::{register_incoming_event, register_outgoing_event, BevyWryPlugin};
 use std::env;
 
 const WEBVIEW_NAME: &str = "MAIN_WEBVIEW";
@@ -35,7 +35,7 @@ fn main() {
         .add_plugins(DefaultPlugins)
         .add_plugins(BevyWryPlugin::new(|app| {
             register_incoming_event::<InCommand>(app);
-            register_out_event::<OutCommand>(app);
+            register_outgoing_event::<OutCommand>(app);
         }))
         .add_systems(Startup, setup)
         .add_observer(in_commands)
@@ -55,7 +55,7 @@ fn setup(mut commands: Commands) {
 
     // bevy_wry needs absolute path to files for now
     let manifest_path = env::var("CARGO_MANIFEST_DIR").unwrap();
-    let ui_path = format!("file://{manifest_path}/examples/web/index.html");
+    let ui_path = format!("file://{manifest_path}/examples/web/ui.html");
     commands.spawn(
         WebViewBundleBuilder::new(WEBVIEW_NAME)
             .with_transparent(true)
