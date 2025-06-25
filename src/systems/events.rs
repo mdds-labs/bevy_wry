@@ -15,8 +15,9 @@ pub(crate) fn consume_incoming_events<E>(
 {
     for (entity, msg_bus) in webviews.iter() {
         for msg in msg_bus.read().iter() {
-            let event: E = serde_json::from_str(msg).unwrap();
-            commands.trigger_targets(event, entity);
+            if let Ok(event) = serde_json::from_str::<E>(msg) {
+                commands.trigger_targets(event, entity);
+            }
         }
         msg_bus.clear();
     }
