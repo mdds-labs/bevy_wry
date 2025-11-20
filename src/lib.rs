@@ -63,9 +63,9 @@ pub struct BevyWryPlugin {
 pub fn register_incoming_event<E>(app: &mut App)
 where
     for<'de> E: InWryEvent<'de>,
+    for<'a> E: Event<Trigger<'a>: Default>,
 {
-    app.add_event::<E>()
-        .add_systems(Update, consume_incoming_events::<E>);
+    app.add_systems(Update, consume_incoming_events::<E>);
 }
 
 /// Register event type that will be sent to [wry::WebView].
@@ -110,7 +110,6 @@ where
 /// ```
 pub fn register_outgoing_event<E: OutWryEvent>(app: &mut App) {
     app.add_systems(PostUpdate, systems::events::produce_outgoing_events)
-        .add_event::<E>()
         .add_observer(produce_out_scripts::<E>);
 }
 

@@ -7,16 +7,17 @@ use crate::events::{InMessageBus, InWryEvent, OutMessageBus, OutWryEvent};
 ///
 /// Messages stored in [InMessageBus] are received via webview IPC mechanism.
 /// Events triggered this way can be received via observer pattern.
-pub(crate) fn consume_incoming_events<E>(
-    mut commands: Commands,
-    webviews: Query<(Entity, &InMessageBus)>,
-) where
+pub(crate) fn consume_incoming_events<E>(mut commands: Commands, webviews: Query<&InMessageBus>)
+where
     for<'de> E: InWryEvent<'de>,
+    for<'a> E: Event<Trigger<'a>: Default>,
 {
-    for (entity, msg_bus) in webviews.iter() {
+    for msg_bus in webviews.iter() {
         for msg in msg_bus.read().iter() {
+            println!("processing InCommand IPC msg from webview {:?}", msg);
             if let Ok(event) = serde_json::from_str::<E>(msg) {
-                commands.trigger_targets(event, entity);
+                // println!("triggering event:: {:?}", event.event_target());
+                commands.trigger(event);
             }
         }
         msg_bus.clear();
@@ -24,12 +25,9 @@ pub(crate) fn consume_incoming_events<E>(
 }
 
 /// Consume incoming [OutWryEvent] and push it's script representation to [OutMessageBus].
-pub(crate) fn produce_out_scripts<E: OutWryEvent>(
-    trigger: Trigger<E>,
-    out_bus: Query<&OutMessageBus>,
-) {
-    let out_bus = out_bus.get(trigger.target()).unwrap();
+pub(crate) fn produce_out_scripts<E: OutWryEvent>(trigger: On<E>, out_bus: Query<&OutMessageBus>) {
     let event: &E = trigger.event();
+    let out_bus = out_bus.get(event.event_target()).unwrap();
     out_bus.write().push(event.to_script());
 }
 

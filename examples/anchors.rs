@@ -13,13 +13,15 @@ const BTN_SIZE: LogicalSize<f64> = LogicalSize {
 };
 
 /// This example uses only one event
-#[derive(Event, Clone, serde::Serialize, serde::Deserialize)]
-struct NextAnchor;
+#[derive(EntityEvent, Clone, serde::Serialize, serde::Deserialize)]
+struct NextAnchor {
+    entity: Entity,
+    command: String,
+}
 
 fn main() {
     App::new()
         .insert_resource(ClearColor(Color::Srgba(PURPLE)))
-        .add_event::<NextAnchor>()
         .add_plugins(DefaultPlugins)
         .add_plugins(BevyWryPlugin::new(|app| {
             register_incoming_event::<NextAnchor>(app);
@@ -50,7 +52,11 @@ fn setup(mut commands: Commands) {
         <script>
           function nextAnchor() {
             <!-- null will be deserialized to NextAnchor -->
-            console.log("ASDF");
+            console.log("nextAnchor called::");
+						let msg = {
+          		command: "Next",
+        		};
+        		window.ipc.postMessage(JSON.stringify(msg));
             window.ipc.postMessage("null");
           }
         </script>
@@ -70,13 +76,15 @@ fn setup(mut commands: Commands) {
 }
 
 fn next_anchor(
-    _: Trigger<NextAnchor>,
-    mut exit_writer: EventWriter<AppExit>,
+    trigger: On<NextAnchor>,
+    mut exit_writer: MessageWriter<AppExit>,
     mut webviews: Query<&mut Anchor, With<Initialized>>,
 ) {
     if webviews.is_empty() {
         return;
     }
+    let event = trigger.event();
+    println!("nextAnchor called:: {:?}", event.command);
 
     let mut anchor = webviews.single_mut().unwrap();
     let new_anchor = match *anchor {

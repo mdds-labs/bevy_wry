@@ -5,31 +5,31 @@ use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
-pub trait OutWryEvent: Event + Serialize + Send {
+pub trait OutWryEvent: EntityEvent + Serialize + Send {
     fn to_script(&self) -> String;
 }
 
-pub trait InWryEvent<'de>: Event + Deserialize<'de> + Send {}
-impl<'de, T> InWryEvent<'de> for T where T: Event + Deserialize<'de> + Send {}
+pub trait InWryEvent<'de>: EntityEvent + Deserialize<'de> + Send {}
+impl<'de, T> InWryEvent<'de> for T where T: EntityEvent + Deserialize<'de> + Send {}
 
-#[derive(Deserialize, Serialize, Event)]
-pub struct EmptyOutEvent;
+#[derive(Deserialize, Serialize, Message)]
+pub struct EmptyOutMessage;
 
-#[derive(Deserialize, Serialize, Event)]
-pub struct EmptyInEvent;
+#[derive(Deserialize, Serialize, Message)]
+pub struct EmptyInMessage;
 
-/// MessageBus gathers all webview events.
+/// MessageBus gathers all webview Messages.
 #[derive(Deref, Debug)]
 pub struct MessageBus {
     messages: Arc<RwLock<Vec<String>>>,
 }
 
 impl MessageBus {
-    pub fn write(&self) -> RwLockWriteGuard<Vec<String>> {
+    pub fn write(&self) -> RwLockWriteGuard<'_, Vec<String>> {
         self.messages.write().unwrap()
     }
 
-    pub fn read(&self) -> RwLockReadGuard<Vec<String>> {
+    pub fn read(&self) -> RwLockReadGuard<'_, Vec<String>> {
         self.messages.read().unwrap()
     }
 

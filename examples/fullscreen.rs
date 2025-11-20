@@ -4,27 +4,40 @@ use bevy::prelude::*;
 use bevy_wry::components::webview::WebViewBundleBuilder;
 use bevy_wry::events::OutWryEvent;
 use bevy_wry::{register_incoming_event, register_outgoing_event, BevyWryPlugin};
+use serde::{Deserialize, Serialize};
 use std::env;
-
 const WEBVIEW_NAME: &str = "MAIN_WEBVIEW";
 
-/// Command arriving from WebView
-#[derive(Event, Clone, serde::Deserialize)]
-enum InCommand {
+#[derive(Clone, Deserialize)]
+enum InCommandEnum {
     Rotate { angle: f32 },
     Exit,
 }
 
-/// Command send to webview
-#[derive(Event, Clone, serde::Serialize)]
-enum OutCommand {
+/// Command arriving from WebView
+#[derive(EntityEvent, Clone, Deserialize)]
+struct InCommand {
+    entity: Entity,
+    command: InCommandEnum,
+}
+
+#[derive(Clone, Serialize)]
+enum OutCommandEnum {
     ShowButton,
+}
+
+/// Command send to webview
+
+#[derive(EntityEvent, Clone, Serialize)]
+struct OutCommand {
+    entity: Entity,
+    command: OutCommandEnum,
 }
 
 impl OutWryEvent for OutCommand {
     fn to_script(&self) -> String {
-        match self {
-            OutCommand::ShowButton => "showButton()".to_string(),
+        match self.command {
+            OutCommandEnum::ShowButton => "showButton()".to_string(),
         }
     }
 }
@@ -65,25 +78,28 @@ fn setup(mut commands: Commands) {
 }
 
 fn in_commands(
-    trigger: Trigger<InCommand>,
+    trigger: On<InCommand>,
     mut commands: Commands,
-    mut exit_writer: EventWriter<AppExit>,
+    mut exit_writer: MessageWriter<AppExit>,
     mut sprite: Query<(&mut Transform, &Sprite)>,
 ) {
     let event = trigger.event();
-    let webview_entity = trigger.target();
+    let webview_entity = event.entity;
 
-    match event {
-        InCommand::Rotate { angle } => {
+    match event.command {
+        InCommandEnum::Rotate { angle } => {
             let (mut transform, _) = sprite.single_mut().unwrap();
-            transform.rotate_z(f32::to_radians(*angle));
+            transform.rotate_z(f32::to_radians(angle));
 
             let (_, z) = transform.rotation.to_axis_angle();
             if z == f32::to_radians(180.0) {
-                commands.trigger_targets(OutCommand::ShowButton, webview_entity);
+                commands.trigger(OutCommand {
+                    entity: webview_entity,
+                    command: OutCommandEnum::ShowButton,
+                });
             }
         }
-        InCommand::Exit => {
+        InCommandEnum::Exit => {
             exit_writer.write(AppExit::Success);
         }
     }
