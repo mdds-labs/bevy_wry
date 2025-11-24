@@ -14,7 +14,7 @@ where
 {
     for msg_bus in webviews.iter() {
         for msg in msg_bus.read().iter() {
-            println!("processing InCommand IPC msg from webview {:?}", msg);
+            // println!("processing InCommand IPC msg from webview {:?}", msg);
             if let Ok(event) = serde_json::from_str::<E>(msg) {
                 // println!("triggering event:: {:?}", event.event_target());
                 commands.trigger(event);
